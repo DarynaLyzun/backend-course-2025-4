@@ -38,10 +38,34 @@ const server = http.createServer(async (req, res) =>
     }
 
     const baseURL = `http://${options.host}:${options.port}`;
+    const parsedUrl = new URL(req.url, baseURL);
+    
+    const filterSurvived = parsedUrl.searchParams.get('survived') === 'true';
+    const includeAge = parsedUrl.searchParams.get('age') === 'true';
+
+    if (filterSurvived) 
+    {
+        parsedData = parsedData.filter(passenger => passenger.Survived == 1 || passenger.Survived === '1' || passenger.Survived === true);
+    }
+
+    const outputLines = parsedData.map(passenger => 
+    {
+        const passengerObj = {
+            name: passenger.Name,
+            ticket: passenger.Ticket
+        };
+        
+        if (includeAge && passenger.Age !== undefined && passenger.Age !== null) 
+        {
+            passengerObj.age = passenger.Age;
+        }
+        
+        return passengerObj;
+    });
 
     const xmlObj = {
         passengers: {
-            passenger: parsedData
+            passenger: outputLines
         }
     };
 
